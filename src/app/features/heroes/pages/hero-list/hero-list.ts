@@ -5,6 +5,8 @@ import { HeroSearch } from '../../components/hero-search/hero-search';
 import { HeroTable } from '../../components/hero-table/hero-table';
 import { Router } from '@angular/router';
 import { HeroService } from '../../../../core/services/hero-service';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDeleteDialog } from '../../../../shared/components/confirm-delete-dialog/confirm-delete-dialog';
 
 @Component({
   selector: 'app-hero-list',
@@ -15,6 +17,7 @@ import { HeroService } from '../../../../core/services/hero-service';
 export class HeroList {
   private heroService = inject(HeroService);
   private router = inject(Router);
+  private dialog = inject(MatDialog);
 
   heroesList = computed(() => {
     const term = this.searchQuery().toLowerCase();
@@ -37,6 +40,17 @@ export class HeroList {
   }
 
   deleteHero(heroId: number): void {
-    this.heroService.deleteHero(heroId);
+    const hero = this.heroService.getHeroById(heroId);
+
+    const dialogRef = this.dialog.open(ConfirmDeleteDialog, {
+      width: '350px',
+      data: { name: hero?.name || 'este héroe' },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.heroService.deleteHero(heroId);
+      }
+    });
   }
 }
