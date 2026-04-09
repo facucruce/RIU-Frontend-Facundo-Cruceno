@@ -4,10 +4,17 @@ import { Hero } from '../../../../core/models/hero';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { InputUppercase } from '../../../../shared/directives/input-uppercase';
 
 @Component({
   selector: 'app-hero-form',
-  imports: [MatFormFieldModule, ReactiveFormsModule, MatInputModule, MatButtonModule],
+  imports: [
+    MatFormFieldModule,
+    ReactiveFormsModule,
+    MatInputModule,
+    MatButtonModule,
+    InputUppercase,
+  ],
   templateUrl: './hero-form.html',
   styleUrl: './hero-form.scss',
 })

@@ -1,7 +1,7 @@
 <form [formGroup]="heroForm" (ngSubmit)="submit()">
   <mat-form-field>
     <mat-label>Nombre del Héroe</mat-label>
-    <input matInput formControlName="name" />
+    <input matInput appInputUppercase formControlName="name" />
     @if (heroForm.get('name')?.invalid && heroForm.get('name')?.touched) {
       <mat-error>El nombre es requerido</mat-error>
     }
