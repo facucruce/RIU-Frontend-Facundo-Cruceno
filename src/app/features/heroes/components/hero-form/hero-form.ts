@@ -1,0 +1,39 @@
+import { Component, effect, inject, input, output } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Hero } from '../../../../core/models/hero';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+
+@Component({
+  selector: 'app-hero-form',
+  imports: [MatFormFieldModule, ReactiveFormsModule, MatInputModule, MatButtonModule],
+  templateUrl: './hero-form.html',
+  styleUrl: './hero-form.scss',
+})
+export class HeroForm {
+  private fb = inject(FormBuilder);
+
+  heroInitialData = input<Hero | null>(null);
+  save = output<Hero>();
+  cancel = output<void>();
+
+  heroForm = this.fb.group({
+    name: ['', [Validators.required]],
+  });
+
+  constructor() {
+    effect(() => {
+      const hero = this.heroInitialData();
+      if (hero) {
+        this.heroForm.patchValue(hero);
+      }
+    });
+  }
+
+  submit(): void {
+    if (this.heroForm.invalid) return;
+    const formValue = this.heroForm.getRawValue() as Hero;
+    this.save.emit(formValue);
+  }
+}

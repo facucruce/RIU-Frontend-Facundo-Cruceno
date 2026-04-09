@@ -11,17 +11,16 @@
     <ng-container matColumnDef="actions">
       <th mat-header-cell *matHeaderCellDef>Acciones</th>
       <td mat-cell *matCellDef="let hero">
-        <button mat-icon-button color="primary" (click)="edit.emit(hero)">
+        <button mat-icon-button color="primary" (click)="edit.emit(hero.id)">
           <mat-icon>edit</mat-icon>
         </button>
-        <button mat-icon-button color="warn" (click)="delete.emit(hero)">
+        <button mat-icon-button color="warn" (click)="delete.emit(hero.id)">
           <mat-icon>delete</mat-icon>
         </button>
       </td>
     </ng-container>
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let hero; columns: displayedColumns"></tr>
-
-    <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons="true"></mat-paginator>
   </table>
+  <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons="true"></mat-paginator>
 </div>

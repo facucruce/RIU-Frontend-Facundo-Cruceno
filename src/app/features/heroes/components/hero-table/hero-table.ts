@@ -3,10 +3,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { Hero } from '../../../../core/models/hero';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-hero-table',
-  imports: [MatIconModule, MatTableModule, MatPaginatorModule],
+  imports: [MatIconModule, MatTableModule, MatPaginatorModule, MatButtonModule],
   templateUrl: './hero-table.html',
   styleUrl: './hero-table.scss',
   standalone: true,

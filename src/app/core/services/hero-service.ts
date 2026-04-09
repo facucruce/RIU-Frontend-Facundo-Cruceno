@@ -6,14 +6,19 @@ import { Hero } from '../models/hero';
 })
 export class HeroService {
   private readonly STORAGE_KEY = 'heroes';
-
   private heroesList = signal<Hero[]>(this.loadFromStorage());
 
   public heroes = this.heroesList.asReadonly();
 
+  getHeroById(id: number): Hero | undefined {
+    return this.heroesList().find((hero) => hero.id === id);
+  }
+
   addHero(hero: Hero): void {
+    const maxId =
+      this.heroesList().length > 0 ? Math.max(...this.heroesList().map((h) => h.id)) : 0;
     const newHero: Hero = {
-      id: Date.now(),
+      id: maxId + 1,
       name: hero.name.trim(),
     };
 

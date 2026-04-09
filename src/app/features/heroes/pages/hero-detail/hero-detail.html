@@ -1,0 +1,16 @@
+<div class="container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>
+        {{ isEditMode() ? 'Editar Héroe' : 'Nuevo Héroe' }}
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <app-hero-form
+        [heroInitialData]="heroData()"
+        (save)="handleSave($event)"
+        (cancel)="goBack()"
+      ></app-hero-form>
+    </mat-card-content>
+  </mat-card>
+</div>

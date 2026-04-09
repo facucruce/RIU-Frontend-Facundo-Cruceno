@@ -1,11 +1,15 @@
 <div class="container">
   <div class="header">
     <h1>Heroes</h1>
-    <button mat-raised-button color="primary">
+    <button mat-raised-button color="primary" (click)="createHero()">
       <mat-icon>add_2</mat-icon>
-      Add Hero
+      Crear Héroe
     </button>
   </div>
-  <app-hero-search></app-hero-search>
-  <app-hero-table [heroesList]="heroesList()"></app-hero-table>
+  <app-hero-search (onSearch)="filterHeroes($event)"></app-hero-search>
+  <app-hero-table
+    [heroesList]="heroesList()"
+    (edit)="editHero($event)"
+    (delete)="deleteHero($event)"
+  ></app-hero-table>
 </div>
