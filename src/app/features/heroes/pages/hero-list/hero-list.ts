@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { HeroSearch } from '../../components/hero-search/hero-search';
@@ -19,16 +19,10 @@ export class HeroList {
   private router = inject(Router);
   private dialog = inject(MatDialog);
 
-  heroesList = computed(() => {
-    const term = this.searchQuery().toLowerCase();
-    const allHeroes = this.heroService.heroes();
-    return allHeroes.filter((h) => h.name.toLowerCase().includes(term));
-  });
+  heroesList = this.heroService.filteredHeroes;
 
-  searchQuery = signal('');
-
-  filterHeroes(search: string): void {
-    this.searchQuery.set(search);
+  onSearch(term: string): void {
+    this.heroService.setFilter(term);
   }
 
   createHero(): void {

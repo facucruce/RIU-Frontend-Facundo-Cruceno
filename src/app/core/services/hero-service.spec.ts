@@ -29,6 +29,19 @@ describe('HeroService', () => {
     expect(heroes[0].id).toBe(1);
   });
 
+  it('debería filtrar héroes por nombre', () => {
+    service.addHero({ name: 'Spiderman' } as any);
+    service.addHero({ name: 'Superman' } as any);
+
+    service.setFilter('man');
+
+    expect(service.filteredHeroes().length).toBe(2);
+
+    service.setFilter('Spider');
+    expect(service.filteredHeroes().length).toBe(1);
+    expect(service.filteredHeroes()[0].name).toBe('Spiderman');
+  });
+
   it('debería obtener un héroe por ID', () => {
     const newHero = { name: 'Superman' } as any;
     service.addHero(newHero);
