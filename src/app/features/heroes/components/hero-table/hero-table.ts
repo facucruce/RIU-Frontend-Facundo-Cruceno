@@ -17,7 +17,7 @@ export class HeroTable {
   edit = output<number>();
   delete = output<number>();
 
-  displayedColumns: string[] = ['id', 'name', 'actions'];
+  displayedColumns: string[] = ['id', 'name', 'powers', 'actions'];
   dataSource = new MatTableDataSource<Hero>();
 
   paginator = viewChild(MatPaginator);

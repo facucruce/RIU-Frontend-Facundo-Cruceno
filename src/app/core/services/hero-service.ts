@@ -20,6 +20,7 @@ export class HeroService {
     const newHero: Hero = {
       id: maxId + 1,
       name: hero.name.trim(),
+      powers: hero.powers || [],
     };
 
     this.heroesList.update((currentList) => [...currentList, newHero]);

@@ -7,6 +7,14 @@
         <mat-error>El nombre es requerido</mat-error>
       }
     </mat-form-field>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Superpoderes</mat-label>
+      <mat-select formControlName="powers" multiple>
+        @for (power of availablePowers; track power) {
+          <mat-option [value]="power">{{ power }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
 
     <div class="form-actions">
       <button mat-button type="button" (click)="cancel.emit()" class="btn-cancel">CANCELAR</button>

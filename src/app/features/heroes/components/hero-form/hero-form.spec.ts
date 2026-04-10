@@ -24,11 +24,11 @@ describe('HeroForm', () => {
   it('Debería emitir el héroe al enviar el formulario', () => {
     const spy = vi.spyOn(component.save, 'emit');
 
-    component.heroForm.setValue({ name: 'Superman' });
+    component.heroForm.setValue({ name: 'Superman', powers: [] });
     fixture.detectChanges();
 
     component.submit();
 
-    expect(spy).toHaveBeenCalledWith({ name: 'Superman' });
+    expect(spy).toHaveBeenCalledWith({ name: 'Superman', powers: [] });
   });
 });

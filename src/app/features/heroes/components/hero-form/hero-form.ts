@@ -5,6 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { InputUppercase } from '../../../../shared/directives/input-uppercase';
+import { MatSelectModule } from '@angular/material/select';
 
 @Component({
   selector: 'app-hero-form',
@@ -14,6 +15,7 @@ import { InputUppercase } from '../../../../shared/directives/input-uppercase';
     MatInputModule,
     MatButtonModule,
     InputUppercase,
+    MatSelectModule,
   ],
   templateUrl: './hero-form.html',
   styleUrl: './hero-form.scss',
@@ -25,8 +27,11 @@ export class HeroForm {
   save = output<Hero>();
   cancel = output<void>();
 
+  availablePowers = ['Vuelo', 'Fuerza', 'Velocidad', 'Invisibilidad', 'Rayos X'];
+
   heroForm = this.fb.group({
     name: ['', [Validators.required]],
+    powers: [[] as string[]],
   });
 
   constructor() {
