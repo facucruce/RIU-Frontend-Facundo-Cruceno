@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { HeroForm } from './hero-form';
 
 describe('HeroForm', () => {
@@ -9,6 +9,7 @@ describe('HeroForm', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [HeroForm],
+      providers: [provideNoopAnimations()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HeroForm);
@@ -18,5 +19,16 @@ describe('HeroForm', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('Debería emitir el héroe al enviar el formulario', () => {
+    const spy = vi.spyOn(component.save, 'emit');
+
+    component.heroForm.setValue({ name: 'Superman' });
+    fixture.detectChanges();
+
+    component.submit();
+
+    expect(spy).toHaveBeenCalledWith({ name: 'Superman' });
   });
 });

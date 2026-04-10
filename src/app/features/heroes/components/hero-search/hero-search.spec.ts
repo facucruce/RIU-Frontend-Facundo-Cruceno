@@ -19,4 +19,13 @@ describe('HeroSearch', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('Debería emitir el valor de búsqueda al cambiar el input', async () => {
+    const spy = vi.spyOn(component.onSearch, 'emit');
+
+    component.search.set('Superman');
+    await fixture.whenStable();
+
+    expect(spy).toHaveBeenCalledWith('Superman');
+  });
 });
