@@ -1,13 +1,24 @@
-<form [formGroup]="heroForm" (ngSubmit)="submit()">
-  <mat-form-field>
-    <mat-label>Nombre del Héroe</mat-label>
-    <input matInput appInputUppercase formControlName="name" />
-    @if (heroForm.get('name')?.invalid && heroForm.get('name')?.touched) {
-      <mat-error>El nombre es requerido</mat-error>
-    }
-  </mat-form-field>
-  <div class="actions">
-    <button mat-button (click)="cancel.emit()">Cancelar</button>
-    <button mat-button type="submit">Guardar</button>
-  </div>
-</form>
+<div class="form-container">
+  <form [formGroup]="heroForm" (ngSubmit)="submit()" class="hero-form">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Nombre</mat-label>
+      <input matInput formControlName="name" appInputUppercase placeholder="Ej. SPIDERMAN" />
+      @if (heroForm.get('name')?.invalid && heroForm.get('name')?.touched) {
+        <mat-error>El nombre es requerido</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="form-actions">
+      <button mat-button type="button" (click)="cancel.emit()" class="btn-cancel">CANCELAR</button>
+      <button
+        mat-flat-button
+        color="primary"
+        type="submit"
+        [disabled]="heroForm.invalid"
+        class="btn-save"
+      >
+        GUARDAR
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,15 +1,26 @@
-<div class="container">
-  <div class="header">
-    <h1>Heroes</h1>
-    <button mat-raised-button color="primary" (click)="createHero()">
-      <mat-icon>add_2</mat-icon>
+<div class="main-container">
+  <header class="page-header">
+    <div class="title-section">
+      <h1>
+        Heroes <span class="badge">{{ heroesList().length }}</span>
+      </h1>
+    </div>
+
+    <button mat-flat-button color="primary" (click)="createHero()" class="create-btn">
+      <mat-icon>add</mat-icon>
       Crear Héroe
     </button>
+  </header>
+
+  <div class="search-section">
+    <app-hero-search (onSearch)="filterHeroes($event)"></app-hero-search>
   </div>
-  <app-hero-search (onSearch)="filterHeroes($event)"></app-hero-search>
-  <app-hero-table
-    [heroesList]="heroesList()"
-    (edit)="editHero($event)"
-    (delete)="deleteHero($event)"
-  ></app-hero-table>
+
+  <div class="table-container mat-elevation-z3">
+    <app-hero-table
+      [heroesList]="heroesList()"
+      (edit)="editHero($event)"
+      (delete)="deleteHero($event)"
+    ></app-hero-table>
+  </div>
 </div>

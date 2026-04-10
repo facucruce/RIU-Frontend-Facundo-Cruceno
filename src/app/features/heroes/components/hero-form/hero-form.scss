@@ -1,0 +1,37 @@
+.form-container {
+  padding: 16px 0;
+}
+
+.hero-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .full-width {
+    width: 100%;
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #f1f5f9;
+
+  button {
+    height: 44px;
+    border-radius: 8px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-cancel {
+    color: #64748b;
+  }
+
+  .btn-save {
+    padding: 0 24px;
+  }
+}
