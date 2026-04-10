@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "RIU-Frontend-Facundo-Cruceno": {
+    "riu-frontend-facundo-cruceno": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -29,9 +29,7 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "src/styles.scss"
-            ]
+            "styles": ["src/styles.scss"]
           },
           "configurations": {
             "production": {
@@ -61,10 +59,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "RIU-Frontend-Facundo-Cruceno:build:production"
+              "buildTarget": "riu-frontend-facundo-cruceno:build:production"
             },
             "development": {
-              "buildTarget": "RIU-Frontend-Facundo-Cruceno:build:development"
+              "buildTarget": "riu-frontend-facundo-cruceno:build:development"
             }
           },
           "defaultConfiguration": "development"
