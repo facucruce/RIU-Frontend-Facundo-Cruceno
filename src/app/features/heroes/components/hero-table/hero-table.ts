@@ -1,4 +1,12 @@
-import { Component, effect, input, output, viewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { Hero } from '../../../../core/models/hero';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
@@ -11,8 +19,9 @@ import { MatButtonModule } from '@angular/material/button';
   templateUrl: './hero-table.html',
   styleUrl: './hero-table.scss',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HeroTable {
+export class HeroTable implements AfterViewInit {
   heroesList = input.required<Hero[]>();
   edit = output<number>();
   delete = output<number>();
@@ -20,20 +29,15 @@ export class HeroTable {
   displayedColumns: string[] = ['id', 'name', 'powers', 'actions'];
   dataSource = new MatTableDataSource<Hero>();
 
-  paginator = viewChild(MatPaginator);
+  paginator = viewChild.required(MatPaginator);
 
   constructor() {
     effect(() => {
-      const data = this.heroesList();
-      const p = this.paginator();
-
-      if (data) {
-        this.dataSource.data = data;
-      }
-
-      if (p) {
-        this.dataSource.paginator = p;
-      }
+      this.dataSource.data = this.heroesList();
     });
+  }
+
+  ngAfterViewInit(): void {
+    this.dataSource.paginator = this.paginator();
   }
 }
