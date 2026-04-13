@@ -1,11 +1,5 @@
 <mat-form-field>
   <mat-label>Buscar Heroe...</mat-label>
-  <input
-    matInput
-    type="text"
-    [ngModel]="search()"
-    (ngModelChange)="search.set($event)"
-    placeholder="Ej. Spiderman"
-  />
+  <input matInput type="text" [formControl]="searchControl" placeholder="Ej. Spiderman" />
   <mat-icon matSuffix>search</mat-icon>
 </mat-form-field>
