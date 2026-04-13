@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { HeroForm } from '../../components/hero-form/hero-form';
 import { Hero } from '../../../../core/models/hero';
@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
   imports: [MatCardModule, HeroForm],
   templateUrl: './hero-detail.html',
   styleUrl: './hero-detail.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeroDetail {
   private heroService = inject(HeroService);
@@ -17,23 +18,14 @@ export class HeroDetail {
 
   id = input<string>();
 
-  heroData = signal<Hero | null>(null);
-  isEditMode = signal(false);
+  heroData = computed(() => {
+    const heroId = this.id();
+    if (!heroId) return null;
+    return this.heroService.getHeroById(Number(heroId)) ?? null;
+  });
+  isEditMode = computed(() => !!this.id());
 
-  constructor() {
-    effect(() => {
-      const heroId = this.id();
-      if (heroId) {
-        const hero = this.heroService.getHeroById(Number(heroId));
-        if (hero) {
-          this.heroData.set(hero);
-          this.isEditMode.set(true);
-        }
-      }
-    });
-  }
-
-  handleSave(hero: Hero): void {
+  handleSave(hero: Omit<Hero, 'id'>): void {
     if (this.isEditMode()) {
       const updatedHero: Hero = { ...hero, id: this.heroData()!.id };
       this.heroService.updateHero(updatedHero);
