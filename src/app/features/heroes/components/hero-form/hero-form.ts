@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Hero } from '../../../../core/models/hero';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -19,12 +19,13 @@ import { MatSelectModule } from '@angular/material/select';
   ],
   templateUrl: './hero-form.html',
   styleUrl: './hero-form.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeroForm {
-  private fb = inject(FormBuilder);
+  private fb = inject(FormBuilder).nonNullable;
 
   heroInitialData = input<Hero | null>(null);
-  save = output<Hero>();
+  save = output<Omit<Hero, 'id'>>();
   cancel = output<void>();
 
   availablePowers = ['Vuelo', 'Fuerza', 'Velocidad', 'Invisibilidad', 'Rayos X'];
@@ -45,7 +46,7 @@ export class HeroForm {
 
   submit(): void {
     if (this.heroForm.invalid) return;
-    const formValue = this.heroForm.getRawValue() as Hero;
-    this.save.emit(formValue);
+    const { name, powers } = this.heroForm.getRawValue();
+    this.save.emit({ name, powers });
   }
 }
