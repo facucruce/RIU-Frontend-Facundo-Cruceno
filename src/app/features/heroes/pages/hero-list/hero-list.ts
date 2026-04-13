@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { HeroSearch } from '../../components/hero-search/hero-search';
@@ -7,6 +7,8 @@ import { Router } from '@angular/router';
 import { HeroService } from '../../../../core/services/hero-service';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDeleteDialog } from '../../../../shared/components/confirm-delete-dialog/confirm-delete-dialog';
+import { filter, switchMap } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-hero-list',
@@ -19,6 +21,7 @@ export class HeroList {
   private heroService = inject(HeroService);
   private router = inject(Router);
   private dialog = inject(MatDialog);
+  private destroyRef = inject(DestroyRef);
 
   heroesList = this.heroService.filteredHeroes;
 
@@ -42,10 +45,13 @@ export class HeroList {
       data: { name: hero?.name || 'este héroe' },
     });
 
-    dialogRef.afterClosed().subscribe((result) => {
-      if (result) {
-        this.heroService.deleteHero(heroId).subscribe();
-      }
-    });
+    dialogRef
+      .afterClosed()
+      .pipe(
+        filter((result) => !!result),
+        switchMap(() => this.heroService.deleteHero(heroId)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
   }
 }

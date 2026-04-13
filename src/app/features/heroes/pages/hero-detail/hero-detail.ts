@@ -1,10 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+} from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { HeroForm } from '../../components/hero-form/hero-form';
 import { Hero } from '../../../../core/models/hero';
 import { HeroService } from '../../../../core/services/hero-service';
 import { Router } from '@angular/router';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { of, switchMap } from 'rxjs';
 
 @Component({
@@ -17,6 +25,7 @@ import { of, switchMap } from 'rxjs';
 export class HeroDetail {
   private heroService = inject(HeroService);
   private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
 
   id = input<string>();
 
@@ -31,9 +40,15 @@ export class HeroDetail {
   handleSave(hero: Omit<Hero, 'id'>): void {
     const currentHero = this.heroData();
     if (this.isEditMode() && currentHero) {
-      this.heroService.updateHero({ ...hero, id: currentHero.id }).subscribe(() => this.goBack());
+      this.heroService
+        .updateHero({ ...hero, id: currentHero.id })
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.goBack());
     } else {
-      this.heroService.addHero(hero).subscribe(() => this.goBack());
+      this.heroService
+        .addHero(hero)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.goBack());
     }
   }
   goBack(): void {
