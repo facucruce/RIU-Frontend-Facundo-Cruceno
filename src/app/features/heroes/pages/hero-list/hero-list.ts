@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { HeroSearch } from '../../components/hero-search/hero-search';
@@ -17,13 +17,17 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   styleUrl: './hero-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HeroList {
+export class HeroList implements OnInit {
   private heroService = inject(HeroService);
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
 
   heroesList = this.heroService.filteredHeroes;
+
+  ngOnInit(): void {
+    this.heroService.setFilter('');
+  }
 
   onSearch(term: string): void {
     this.heroService.setFilter(term);
