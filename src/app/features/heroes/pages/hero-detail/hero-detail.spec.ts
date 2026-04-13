@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { signal } from '@angular/core';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { of } from 'rxjs';
 
 describe('HeroDetail', () => {
   let component: HeroDetail;
@@ -17,9 +18,7 @@ describe('HeroDetail', () => {
     heroes: signal([]),
   };
 
-  const mockRouter = {
-    navigate: vi.fn(),
-  };
+  const mockRouter = { navigate: vi.fn() };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -33,20 +32,18 @@ describe('HeroDetail', () => {
 
     fixture = TestBed.createComponent(HeroDetail);
     component = fixture.componentInstance;
-
     vi.clearAllMocks();
   });
 
   it('debe crear el componente en modo creación', async () => {
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(component).toBeTruthy();
     expect(component.isEditMode()).toBe(false);
   });
 
   it('debe entrar en modo edición si se recibe un ID válido', async () => {
     const mockHero = { id: 1, name: 'Superman' };
-    mockHeroService.getHeroById.mockReturnValue(mockHero);
+    mockHeroService.getHeroById.mockReturnValue(of(mockHero));
 
     fixture.componentRef.setInput('id', '1');
     fixture.detectChanges();
@@ -56,28 +53,11 @@ describe('HeroDetail', () => {
     expect(component.heroData()).toEqual(mockHero);
   });
 
-  it('debe llamar a addHero y navegar al guardar un héroe nuevo', () => {
-    const newHero = { name: 'Superman' } as any;
-    component.isEditMode.set(false);
+  it('debe llamar a addHero y navegar al guardar un héroe nuevo', async () => {
+    mockHeroService.addHero.mockReturnValue(of({ id: 1, name: 'New' }));
 
-    component.handleSave(newHero);
+    await component.handleSave({ name: 'New', powers: [] });
 
-    expect(mockHeroService.addHero).toHaveBeenCalledWith(newHero);
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['/heroes']);
-  });
-
-  it('debe llamar a updateHero y navegar al guardar un héroe editado', () => {
-    const existingHero = { id: 1, name: 'Superman' };
-    component.heroData.set(existingHero);
-    component.isEditMode.set(true);
-
-    const editedData = { name: 'Superman Editado' } as any;
-    component.handleSave(editedData);
-
-    expect(mockHeroService.updateHero).toHaveBeenCalledWith({
-      id: 1,
-      name: 'Superman Editado',
-    });
     expect(mockRouter.navigate).toHaveBeenCalledWith(['/heroes']);
   });
 

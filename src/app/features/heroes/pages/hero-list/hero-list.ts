@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { HeroSearch } from '../../components/hero-search/hero-search';
@@ -13,6 +13,7 @@ import { ConfirmDeleteDialog } from '../../../../shared/components/confirm-delet
   imports: [MatIconModule, MatButtonModule, HeroTable, HeroSearch],
   templateUrl: './hero-list.html',
   styleUrl: './hero-list.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeroList {
   private heroService = inject(HeroService);
@@ -34,7 +35,7 @@ export class HeroList {
   }
 
   deleteHero(heroId: number): void {
-    const hero = this.heroService.getHeroById(heroId);
+    const hero = this.heroesList().find((h) => h.id === heroId);
 
     const dialogRef = this.dialog.open(ConfirmDeleteDialog, {
       width: '350px',
@@ -43,7 +44,7 @@ export class HeroList {
 
     dialogRef.afterClosed().subscribe((result) => {
       if (result) {
-        this.heroService.deleteHero(heroId);
+        this.heroService.deleteHero(heroId).subscribe();
       }
     });
   }

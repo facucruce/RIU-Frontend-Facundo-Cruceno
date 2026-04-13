@@ -1,5 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HeroSearch } from './hero-search';
 
 describe('HeroSearch', () => {
@@ -20,12 +19,16 @@ describe('HeroSearch', () => {
     expect(component).toBeTruthy();
   });
 
-  it('Debería emitir el valor de búsqueda al cambiar el input', async () => {
+  it('Debería emitir el valor de búsqueda tras el debounceTime', async () => {
     const spy = vi.spyOn(component.onSearch, 'emit');
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-    component.search.set('Superman');
-    await fixture.whenStable();
+    component.searchControl.setValue('Super');
 
-    expect(spy).toHaveBeenCalledWith('Superman');
+    await wait(150);
+    expect(spy).not.toHaveBeenCalled();
+
+    await wait(200);
+    expect(spy).toHaveBeenCalledWith('Super');
   });
 });

@@ -6,11 +6,16 @@
       </mat-card-title>
     </mat-card-header>
     <mat-card-content>
-      <app-hero-form
-        [heroInitialData]="heroData()"
-        (save)="handleSave($event)"
-        (cancel)="goBack()"
-      ></app-hero-form>
+      @if (!isEditMode() || heroData()) {
+        <app-hero-form
+          [heroInitialData]="heroData()"
+          (save)="handleSave($event)"
+          (cancel)="goBack()"
+        >
+        </app-hero-form>
+      } @else {
+        <p>Cargando datos del héroe...</p>
+      }
     </mat-card-content>
   </mat-card>
 </div>

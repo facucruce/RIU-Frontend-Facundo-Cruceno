@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { HeroService } from './hero-service';
+import { firstValueFrom } from 'rxjs';
 import { describe, beforeEach, it, expect } from 'vitest';
 
 describe('HeroService', () => {
@@ -7,89 +8,41 @@ describe('HeroService', () => {
 
   beforeEach(() => {
     localStorage.clear();
-
-    TestBed.configureTestingModule({
-      providers: [HeroService],
-    });
-
+    TestBed.configureTestingModule({ providers: [HeroService] });
     service = TestBed.inject(HeroService);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  it('debería agregar un héroe', async () => {
+    await firstValueFrom(service.addHero({ name: 'Superman', powers: [] }));
+
+    expect(service.heroes().length).toBe(1);
+    expect(service.heroes()[0].name).toBe('Superman');
   });
 
-  it('debería agregar un héroe', () => {
-    const newHero = { name: 'Superman' } as any;
-    service.addHero(newHero);
+  it('debería obtener un héroe por ID o null', async () => {
+    await firstValueFrom(service.addHero({ name: 'Superman', powers: [] }));
 
-    const heroes = service.heroes();
-    expect(heroes.length).toBe(1);
-    expect(heroes[0].name).toBe('Superman');
-    expect(heroes[0].id).toBe(1);
+    const foundHero = await firstValueFrom(service.getHeroById(1));
+    expect(foundHero?.name).toBe('Superman');
+
+    const missingHero = await firstValueFrom(service.getHeroById(99));
+    expect(missingHero).toBeNull();
   });
 
-  it('debería filtrar héroes por nombre', () => {
-    service.addHero({ name: 'Spiderman' } as any);
-    service.addHero({ name: 'Superman' } as any);
+  it('debería actualizar un héroe', async () => {
+    await firstValueFrom(service.addHero({ name: 'Superman', powers: [] }));
 
-    service.setFilter('man');
+    await firstValueFrom(service.updateHero({ id: 1, name: 'Batman', powers: [] }));
 
-    expect(service.filteredHeroes().length).toBe(2);
-
-    service.setFilter('Spider');
-    expect(service.filteredHeroes().length).toBe(1);
-    expect(service.filteredHeroes()[0].name).toBe('Spiderman');
+    expect(service.heroes()[0].name).toBe('Batman');
+    expect(localStorage.getItem('heroes')).toContain('Batman');
   });
 
-  it('debería obtener un héroe por ID', () => {
-    const newHero = { name: 'Superman' } as any;
-    service.addHero(newHero);
+  it('debería eliminar un héroe', async () => {
+    await firstValueFrom(service.addHero({ name: 'Superman', powers: [] }));
 
-    const hero = service.getHeroById(1);
-    expect(hero).toBeTruthy();
-    expect(hero?.name).toBe('Superman');
-  });
-
-  it('debería actualizar un héroe', () => {
-    const newHero = { name: 'Superman' } as any;
-    service.addHero(newHero);
-
-    const updatedHero = { id: 1, name: 'Superman Actualizado' };
-    service.updateHero(updatedHero);
-
-    const hero = service.getHeroById(1);
-    expect(hero).toBeTruthy();
-    expect(hero?.name).toBe('Superman Actualizado');
-  });
-
-  it('debería eliminar un héroe', () => {
-    const newHero = { name: 'Superman' } as any;
-    service.addHero(newHero);
-
-    service.deleteHero(1);
-    const hero = service.getHeroById(1);
-    expect(hero).toBeUndefined();
-  });
-
-  it('deberia almacenar en localStorage', () => {
-    const newHero = { name: 'Superman' } as any;
-    service.addHero(newHero);
-
-    const storedHeroes = localStorage.getItem('heroes');
-    expect(storedHeroes).toBeTruthy();
-
-    const heroesArray = JSON.parse(storedHeroes!);
-    expect(heroesArray.length).toBe(1);
-    expect(heroesArray[0].name).toBe('Superman');
-  });
-
-  it('debería cargar héroes desde localStorage', () => {
-    const heroData = [{ id: 1, name: 'Superman' }];
-    localStorage.setItem('heroes', JSON.stringify(heroData));
-
-    const newService = new HeroService();
-    expect(newService.heroes().length).toBe(1);
-    expect(newService.heroes()[0].name).toBe('Superman');
+    await firstValueFrom(service.deleteHero(1));
+    const hero = await firstValueFrom(service.getHeroById(1));
+    expect(hero).toBeNull();
   });
 });

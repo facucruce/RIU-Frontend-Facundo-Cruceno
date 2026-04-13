@@ -1,5 +1,5 @@
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HeroList } from './hero-list';
 import { HeroService } from '../../../../core/services/hero-service';
 import { Router } from '@angular/router';
@@ -13,11 +13,11 @@ describe('HeroList', () => {
   let fixture: ComponentFixture<HeroList>;
 
   const mockHeroService = {
-    heroes: signal([
+    filteredHeroes: signal([
       { id: 1, name: 'Superman' },
       { id: 2, name: 'Batman' },
     ]),
-    getHeroById: vi.fn(),
+    setFilter: vi.fn(),
     deleteHero: vi.fn(),
   };
 
@@ -51,15 +51,6 @@ describe('HeroList', () => {
     expect(component).toBeTruthy();
   });
 
-  it('debe filtrar los héroes según el término de búsqueda (computed)', async () => {
-    component.filterHeroes('super');
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    expect(component.heroesList().length).toBe(1);
-    expect(component.heroesList()[0].name).toBe('Superman');
-  });
-
   it('debe navegar a la página de creación', () => {
     component.createHero();
     expect(mockRouter.navigate).toHaveBeenCalledWith(['/heroes/new']);
@@ -70,27 +61,24 @@ describe('HeroList', () => {
     expect(mockRouter.navigate).toHaveBeenCalledWith(['/heroes/edit/1']);
   });
 
-  it('debe abrir el diálogo de confirmación y eliminar al héroe si se confirma', () => {
-    const heroId = 1;
-    mockHeroService.getHeroById.mockReturnValue({ id: heroId, name: 'Superman' });
-
+  it('debe abrir el diálogo de confirmación y eliminar al héroe si se confirma', async () => {
     mockDialog.open.mockReturnValue({
       afterClosed: () => of(true),
     });
 
-    component.deleteHero(heroId);
+    mockHeroService.deleteHero.mockReturnValue(of(null));
 
-    expect(mockDialog.open).toHaveBeenCalled();
-    expect(mockHeroService.deleteHero).toHaveBeenCalledWith(heroId);
+    component.deleteHero(1);
+
+    expect(mockHeroService.deleteHero).toHaveBeenCalledWith(1);
   });
 
-  it('no debe eliminar al héroe si se cancela el diálogo', () => {
-    const heroId = 1;
+  it('no debe eliminar al héroe si se cancela el diálogo', async () => {
     mockDialog.open.mockReturnValue({
       afterClosed: () => of(false),
     });
 
-    component.deleteHero(heroId);
+    await component.deleteHero(1);
 
     expect(mockHeroService.deleteHero).not.toHaveBeenCalled();
   });

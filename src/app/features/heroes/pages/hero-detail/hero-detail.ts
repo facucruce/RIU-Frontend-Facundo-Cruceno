@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { HeroForm } from '../../components/hero-form/hero-form';
 import { Hero } from '../../../../core/models/hero';
 import { HeroService } from '../../../../core/services/hero-service';
 import { Router } from '@angular/router';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { of, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-hero-detail',
@@ -18,21 +20,21 @@ export class HeroDetail {
 
   id = input<string>();
 
-  heroData = computed(() => {
-    const heroId = this.id();
-    if (!heroId) return null;
-    return this.heroService.getHeroById(Number(heroId)) ?? null;
-  });
+  heroData = toSignal(
+    toObservable(this.id).pipe(
+      switchMap((heroId) => (heroId ? this.heroService.getHeroById(Number(heroId)) : of(null))),
+    ),
+    { initialValue: null },
+  );
   isEditMode = computed(() => !!this.id());
 
   handleSave(hero: Omit<Hero, 'id'>): void {
-    if (this.isEditMode()) {
-      const updatedHero: Hero = { ...hero, id: this.heroData()!.id };
-      this.heroService.updateHero(updatedHero);
+    const currentHero = this.heroData();
+    if (this.isEditMode() && currentHero) {
+      this.heroService.updateHero({ ...hero, id: currentHero.id }).subscribe(() => this.goBack());
     } else {
-      this.heroService.addHero(hero);
+      this.heroService.addHero(hero).subscribe(() => this.goBack());
     }
-    this.goBack();
   }
   goBack(): void {
     this.router.navigate(['/heroes']);
