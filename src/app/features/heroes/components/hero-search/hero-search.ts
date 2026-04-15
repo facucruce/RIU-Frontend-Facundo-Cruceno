@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, output, effect } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-hero-search',
@@ -18,9 +18,14 @@ export class HeroSearch {
   onSearch = output<string>();
   searchControl = new FormControl('');
 
+  private search$ = this.searchControl.valueChanges.pipe(debounceTime(300), distinctUntilChanged());
+
+  searchTerm = toSignal(this.search$, { initialValue: '' });
+
   constructor() {
-    this.searchControl.valueChanges
-      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe((value) => this.onSearch.emit(value || ''));
+    effect(() => {
+      const value = this.searchTerm();
+      this.onSearch.emit(value || '');
+    });
   }
 }
