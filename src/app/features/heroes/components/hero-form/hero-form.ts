@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Hero } from '../../../../core/models/hero';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -9,6 +9,7 @@ import { MatSelectModule } from '@angular/material/select';
 
 @Component({
   selector: 'app-hero-form',
+  standalone: true,
   imports: [
     MatFormFieldModule,
     ReactiveFormsModule,
@@ -24,7 +25,14 @@ import { MatSelectModule } from '@angular/material/select';
 export class HeroForm {
   private fb = inject(FormBuilder).nonNullable;
 
-  heroInitialData = input<Hero | null>(null);
+  @Input() set heroInitialData(value: Hero | null) {
+    if (value) {
+      this.heroForm.patchValue(value, { emitEvent: false });
+    } else {
+      this.heroForm.reset();
+    }
+  }
+
   save = output<Omit<Hero, 'id'>>();
   cancel = output<void>();
 
@@ -35,18 +43,8 @@ export class HeroForm {
     powers: [[] as string[]],
   });
 
-  constructor() {
-    effect(() => {
-      const hero = this.heroInitialData();
-      if (hero) {
-        this.heroForm.patchValue(hero);
-      }
-    });
-  }
-
   submit(): void {
     if (this.heroForm.invalid) return;
-    const { name, powers } = this.heroForm.getRawValue();
-    this.save.emit({ name, powers });
+    this.save.emit(this.heroForm.getRawValue());
   }
 }
