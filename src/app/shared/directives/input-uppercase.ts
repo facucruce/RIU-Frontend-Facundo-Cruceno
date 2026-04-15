@@ -1,20 +1,55 @@
-import { Directive, Host, HostListener, inject } from '@angular/core';
-import { NgControl } from '@angular/forms';
+import { Directive, ElementRef, Renderer2, forwardRef, inject } from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Directive({
   selector: '[appInputUppercase]',
+  standalone: true,
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => InputUppercase),
+      multi: true,
+    },
+  ],
+  host: {
+    '(input)': 'onInput($event.target)',
+    '(blur)': 'onTouched()',
+  },
 })
-export class InputUppercase {
-  private control = inject(NgControl, { optional: true });
+export class InputUppercase implements ControlValueAccessor {
+  private readonly renderer = inject(Renderer2);
+  private readonly elementRef = inject(ElementRef);
 
-  @HostListener('input', ['$event'])
-  onInput(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const start = input.selectionStart || 0;
-    const end = input.selectionEnd || 0;
-    const uppercaseValue = input.value.toUpperCase();
-    input.value = uppercaseValue;
-    this.control?.control?.setValue(uppercaseValue, { emitEvent: false });
-    input.setSelectionRange(start, end);
+  onChange = (value: string) => {};
+  onTouched = () => {};
+
+  onInput(target: EventTarget | null): void {
+    if (!(target instanceof HTMLInputElement)) return;
+
+    const start = target.selectionStart;
+    const end = target.selectionEnd;
+    const uppercaseValue = target.value.toUpperCase();
+
+    this.onChange(uppercaseValue);
+
+    this.renderer.setProperty(target, 'value', uppercaseValue);
+
+    target.setSelectionRange(start, end);
+  }
+
+  writeValue(value: any): void {
+    const normalizedValue = value ? String(value).toUpperCase() : '';
+    this.renderer.setProperty(this.elementRef.nativeElement, 'value', normalizedValue);
+  }
+
+  registerOnChange(fn: any): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: any): void {
+    this.onTouched = fn;
+  }
+
+  setDisabledState(isDisabled: boolean): void {
+    this.renderer.setProperty(this.elementRef.nativeElement, 'disabled', isDisabled);
   }
 }

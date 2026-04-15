@@ -1,31 +1,26 @@
-import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { InputUppercase } from './input-uppercase';
+import { Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { describe, it, expect, beforeEach } from 'vitest';
+
+@Component({
+  standalone: true,
+  imports: [InputUppercase],
+  template: `<input appInputUppercase />`,
+})
+class HostComponent {}
 
 describe('InputUppercase', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({}).compileComponents();
-  });
-
   it('debería convertir el texto a mayúsculas al ingresar datos', () => {
-    @Component({
-      standalone: true,
-      imports: [InputUppercase, ReactiveFormsModule],
-      template: `<input [formControl]="control" appInputUppercase />`,
-    })
-    class TestComponent {
-      control = new FormControl('');
-    }
+    const fixture = TestBed.configureTestingModule({
+      imports: [HostComponent],
+    }).createComponent(HostComponent);
 
-    const fixture = TestBed.createComponent(TestComponent);
-    fixture.detectChanges();
-    const el = fixture.debugElement.query(By.css('input')).nativeElement;
+    const inputEl = fixture.debugElement.query(By.directive(InputUppercase)).nativeElement;
 
-    el.value = 'superman';
-    el.dispatchEvent(new Event('input'));
-    expect(el.value).toBe('SUPERMAN');
+    inputEl.value = 'superman';
+    inputEl.dispatchEvent(new Event('input'));
+
+    expect(inputEl.value).toBe('SUPERMAN');
   });
 });
